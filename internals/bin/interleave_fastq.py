@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-import sys, os
+import sys, os, signal
+
+# exit on SIGPIPE so the failing downstream component is reported (#55)
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 
 # FIXME: rewrite in c++
 
