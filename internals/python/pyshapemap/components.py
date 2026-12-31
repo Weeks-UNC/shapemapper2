@@ -10,6 +10,7 @@ counting.
 # --------------------------------------------------------------------- #
 
 import os
+import resource
 import subprocess
 from math import log2
 
@@ -272,7 +273,9 @@ class Merger(Component):
         self.add(StderrNode())
 
     def cmd(self):
-        cmd = ["bbmerge.sh",
+        # print Java 8 VM messages to stderr instead of FASTQ (#55)
+        cmd = ['JAVA_TOOL_OPTIONS="-XX:+DisplayVMOutputToStderr $JAVA_TOOL_OPTIONS"',
+               "bbmerge.sh",
                "vstrict=t",
                "in=stdin",
                "out=stdout",
@@ -305,6 +308,25 @@ class Merger(Component):
             return "failed"
         else:
             return status
+
+    def get_error(self, verbose=False):
+        msg = Component.get_error(self, verbose=verbose)
+        stderr = self.read_stderr()
+        if ("Could not create the Java Virtual Machine" in stderr
+                or "Error occurred during initialization of VM" in stderr):
+            limit = resource.getrlimit(resource.RLIMIT_AS)[0]
+            if limit == resource.RLIM_INFINITY:
+                current = "unlimited here; check any job scheduler memory limit"
+            else:
+                current = "{} KB here".format(limit // 1024)
+            hint = ("BBMerge (Java) could not start. Java reserves several GB of\n"
+                    "virtual memory at startup; ulimit -v is {}.\n"
+                    "Run 'ulimit -v unlimited' or request more memory, and rerun.\n"
+                    ).format(current)
+            # insert the hint before the closing rule line
+            body, rule = msg.rstrip("\n").rsplit("\n", 1)
+            msg = body + "\n\n" + hint + rule + "\n"
+        return msg
 
     def after_run_message(self):
         # stats are written to stderr
