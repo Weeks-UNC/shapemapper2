@@ -1,17 +1,9 @@
-<!---
-NOTE:
-If you're reading this, instead try opening README.html in a web browser 
-or view this file from within the github repository website.
-
-This is a github-flavored markdown file not meant to be easily readable.
--->
-
 Building
 ========
 
 Note: All required executables are included with the release tarball,
 available on the [release page](https://github.com/Weeks-UNC/shapemapper2/releases).
-Download using the `shapemapper2-2.2.tar.gz` link.
+Download the `shapemapper2-<version>.tar.gz` asset from the latest release.
 
 
 Building from source
